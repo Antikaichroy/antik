@@ -1,0 +1,73 @@
+1. *MDM_M_REGION* Table
+This table stores master data for geographic regions. Its primary key is REGION_CODE (a 4-character string), which uniquely identifies each region. Key fields include:
+
+REGION_NAME: The human-readable name of the region (e.g., "Asia-Pacific").
+
+REGION_NAME_JPN: The Japanese translation of the region name.
+
+DEL_FLAG: A soft-deletion marker (values: Y/N).
+
+Relationships:
+
+The REGION_CODE field is referenced as a foreign key in MDM_M_COUNTRY, linking countries to their parent regions.
+
+---end---
+
+2. *MDM_M_COUNTRY* Table
+This table contains country-level data, with UN_CTRY_CODE (a 2-character UN standard code) as its primary key. Notable fields:
+
+DIGRAPH_CTRY_CODE: The 2-letter ISO country code (e.g., "JP" for Japan).
+
+UN_CTRY_NAME: The official UN country name.
+
+REGION_CODE: Foreign key to MDM_M_REGION, defining the country’s geographic grouping.
+
+Flags like WAR_RISK_TYPE and SISCARGA_TYPE (Boolean-like values) track country-specific attributes.
+
+Relationships:
+
+Each country belongs to one region (REGION_CODE → MDM_M_REGION).
+
+Countries are referenced in MDM_M_LOCATION via UN_CTRY_CODE.
+
+---end---
+
+3. *MDM_M_LOCATION* Table
+This table defines physical locations (e.g., ports, cities) with LOC_ID (integer) as its primary key. Key fields:
+
+UNECE_LOC_CODE: A 7-character UN location code.
+
+LOC_LATITUDE/LOC_LONGITUDE: Geographic coordinates.
+
+UN_CTRY_CODE: Foreign key to MDM_M_COUNTRY, tying locations to countries.
+
+Environmental markers like SULFUR_ECA_NAME track regulatory zones.
+
+Relationships:
+
+Each location belongs to one country (UN_CTRY_CODE → MDM_M_COUNTRY).
+
+Locations are referenced in MDM_M_LOCATION_CODE_TRANSLATE via LOC_ID.
+
+---end---
+
+4. *MDM_M_LOCATION_CODE_TRANSLATE* Table
+This mapping table links external system location codes (e.g., from legacy databases) to Pearl’s internal LOC_ID. Its composite primary key includes:
+
+ORG_LOC_CODE: The original system’s location code.
+
+SRC_SYS_ID: The source system identifier (e.g., "VIPDB").
+
+Relationships:
+
+Each entry maps to a Pearl location (LOC_ID → MDM_M_LOCATION).
+
+---end---
+Key System Notes
+Audit Trail: All tables include Pearl audit fields (CREATE_USER_ID, CREATE_DTTM, etc.) for tracking changes.
+
+Soft Deletion: The DEL_FLAG field marks inactive records without physical deletion.
+
+Hierarchy: The data model follows a clear hierarchy: Regions → Countries → Locations → Location Translations.
+
+---end---
